@@ -1,26 +1,28 @@
 # 📜 Changelog - Ajith Kumar Racing Ecosystem
 
+## [3.3.0-pinnacle] - 2026-11-30
+
+### 🏎️ Vehicle Dynamics & Active Controls
+- **Submodule Configuration Fix (`.gitmodules`)**: Cleaned unescaped quotation syntax resolving git parser warnings.
+- **Active Yaw Moment Controller (`server/automation/telemetry/yawMomentController.js`)**: Calculates target yaw rate and active torque-vectoring differential split.
+- **Damper Velocity Histogram Analyzer (`server/automation/telemetry/damperVelocityHistogram.js`)**: Categorizes 1000Hz suspension velocity into low-speed handling and high-speed curb bins.
+- **Brake Pad Taper Wear Auditor (`server/automation/inventory/brakePadWearAuditor.js`)**: Caliper leading vs trailing edge thickness degradation and thermal friction decay model.
+
+### 🧠 Strategic Intelligence & Race Control
+- **VSC Opportunistic Pit Delta Calculator (`server/automation/strategy/vscPitAdvantage.js`)**: Quantifies race time saved when taking cheap stops under Virtual Safety Car.
+- **ECU Fuel Mixture Map Selector (`server/automation/strategy/fuelMixtureSelector.js`)**: Dynamic auto-switching between MAP 1 (Attack), MAP 2 (Standard), and MAP 3 (Extreme Save).
+- **Surface Evaporation & Wind Chill Model (`server/automation/weather/evaporationThermalModel.js`)**: Tetens vapor pressure formula predicting track drying rates.
+- **Multi-Sensor Anomaly Clustering (`server/automation/ai/faultSignatureClassifier.js`)**: Automated classification of boost leaks, scavenge pump drops, and wheel vibration.
+
+### 🧪 Automated Testing & Technical Handbooks
+- **Automated Unit Tests (`server/tests/yawMomentTest.js`, `server/tests/vscStrategyTest.js`)**: Verified torque splits, damper velocity bins, VSC deltas, and fuel map transitions.
+- **Damper Tuning Handbook (`docs/DAMPER_VELOCITY_GUIDE.md`)**: Comprehensive engineering manual on 4-way damper histograms and curb compliance.
+- **FIA GT3 BoP Regulation Handbook (`docs/BOP_REGULATION_STANDARDS.md`)**: Balance of performance specifications, ballast rules, and air restrictor parameters.
+
+---
+
 ## [3.2.0-championship] - 2026-11-28
 
 ### 🏎️ Telemetry & Vehicle Dynamics Enhancements
-- **Tire Graining & Blistering Detector (`server/automation/telemetry/tireGrainingDetector.js`)**: Real-time evaluation of surface-to-core thermal gradient.
-- **EPS Torque Feedback Analyzer (`server/automation/telemetry/epsTorqueAnalyzer.js`)**: Pinion torque calculation and rack force estimation.
-- **Cylinder EGT Balancing (`server/automation/telemetry/cylinderEgtMonitor.js`)**: Exhaust gas temp distribution monitor across all 6 cylinders.
-- **Aero Balance Migration (`server/automation/telemetry/aeroBalanceCalculator.js`)**: Dynamic center of pressure calculation based on rake angle and wing angle.
-
-### 🧠 Race Strategy & Race Control
-- **Wet-to-Dry Crossover Predictor (`server/automation/strategy/crossoverPredictor.js`)**: Optimal switchover lap predictor from rain tires to slicks.
-- **Undercut Probability Matrix (`server/automation/strategy/undercutMatrix.js`)**: Solves out-lap warm-up delta vs opponent stint degradation.
-- **Track Limits Violation Auditor (`server/automation/stewards/trackLimitsDetector.js`)**: Microsector boundary GPS enforcement.
-- **Pit Lane Speed Limiter Monitor (`server/automation/stewards/pitSpeedCompliance.js`)**: Speed compliance and unsafe release safety auditor.
-
-### 🌤️ Weather, Inventory & AI
-- **Atmospheric Boost Compensator (`server/automation/weather/boostCompensator.js`)**: Air density turbocharger pressure correction.
-- **Brake Disc Fatigue Tracker (`server/automation/inventory/brakeDiscWearTracker.js`)**: Carbon-ceramic disc thickness wear tracking.
-- **Dog-Ring Gearbox Engagement Auditor (`server/automation/inventory/gearboxEngagementTracker.js`)**: Shift cut and dog wear tracking.
-- **Radio Transcript Stress Classifier (`server/automation/ai/radioStressClassifier.js`)**: Acoustic pitch and cadence stress assessment.
-- **Neural Stint Pace Estimator (`server/automation/ai/neuralStintPredictor.js`)**: Stint progression and tire compound degradation curves.
-
-### 🧪 Automated Tests & Documentation
-- **Automated Unit Test Suites (`server/tests/`)**: Testing tire graining, crossover predictions, track limits, and boost compensation.
-- **Technical Handbooks (`docs/`)**: CAN bus sampling topology guide, endurance pit timing manual, and aerodynamic rake matrix.
+- Tire Graining & Blistering Detector, EPS Torque Feedback Analyzer, Cylinder EGT Balancing.
+- Wet-to-Dry Crossover Predictor, Undercut Probability Matrix, Track Limits Violation Auditor.
