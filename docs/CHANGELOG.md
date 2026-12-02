@@ -1,5 +1,26 @@
 # 📜 Changelog - Ajith Kumar Racing Ecosystem
 
+## [3.5.0-endurance] - 2026-12-02
+
+### 🛠️ Chassis, Braking & Power Systems
+- **UTF-8 BOM Configuration Fix (`ecosystem.config.json`)**: Stripped stray UTF-8 BOM restoring clean JSON parsing in CI and `ecosystemTest.js`.
+- **Brake Bias Migration Stabilizer (`server/automation/telemetry/brakeBiasStabilizer.js`)**: Computes longitudinal braking weight transfer and recommends bias clicks to prevent rear lockups.
+- **12V Electrical Load Manager (`server/automation/telemetry/electricalLoadManager.js`)**: Monitors alternator output vs consumer draw with tiered load shedding under low-voltage faults.
+- **ABS & Wheel Lockup Monitor (`server/automation/telemetry/absLockupMonitor.js`)**: Tracks 4-corner wheel slip vs GPS ground speed for ABS duty cycle and flat-spot detection.
+
+### 🏁 Endurance Strategy, Stewards & Analytics
+- **Multi-Class Traffic Loss Estimator (`server/automation/strategy/trafficLossEstimator.js`)**: Forecasts lap delay across slower GT3-Am/GT4 traffic and blue-flag compliance rates.
+- **Qualifying Slipstream Tow Planner (`server/automation/strategy/slipstreamTowPlanner.js`)**: Models straight-line draft benefit against dirty-air cornering wash.
+- **Pit Blend-Line Auditor (`server/automation/stewards/pitBlendLineMonitor.js`)**: Detects white blend-line crossings at pit entry and pit exit.
+- **Engine Mileage & Over-Rev Auditor (`server/automation/inventory/engineMileageAuditor.js`)**: Tracks weighted power-unit hours and downshift over-rev fatigue.
+- **Driver Consistency Scorer (`server/automation/ai/driverConsistencyScorer.js`)**: Evaluates lap time and apex speed standard deviations across stints.
+
+### 🧪 Automated Testing & Documentation
+- **Unit Test Suites (`server/tests/chassisElectricalTest.js`, `server/tests/enduranceOpsTest.js`)**: Strict `node:assert/strict` coverage integrated into `npm test` alongside `ecosystemTest.js`.
+- **Technical Manual (`docs/CHASSIS_ELECTRICAL_HANDBOOK.md`)**: Documented braking weight transfer, ABS slip bands, and 12V load shedding hierarchy.
+
+---
+
 ## [3.4.0-apex] - 2026-12-01
 
 ### 🛞 Telemetry, Traction & Tire Engineering
@@ -11,10 +32,6 @@
 - **Stint & Pit Dwell Compliance Monitor (`server/automation/stewards/stintComplianceMonitor.js`)**: Tracks maximum continuous driver stint caps and mandatory minimum pit lane dwell compliance.
 - **Dynamic Aquaplaning Risk Model (`server/automation/weather/aquaplaningRiskModel.js`)**: Estimates critical hydroplaning speeds across tire tread wear and standing water depths.
 
-### 🧪 Automated Testing & Documentation
-- **Strict Assertion Unit Suites (`server/tests/tirePressureTcTest.js`, `server/tests/raceOpsComplianceTest.js`)**: Added `node:assert/strict` automated regression coverage for pressure compensation, TC modulation, SC prep, stint compliance, and aquaplaning risk.
-- **Engineering Handbook (`docs/TIRE_PRESSURE_TC_HANDBOOK.md`)**: Documented cold-to-hot pressure guidelines and TC slip-target tables.
-
 ---
 
 ## [3.3.0-pinnacle] - 2026-11-30
@@ -24,22 +41,3 @@
 - **Active Yaw Moment Controller (`server/automation/telemetry/yawMomentController.js`)**: Calculates target yaw rate and active torque-vectoring differential split.
 - **Damper Velocity Histogram Analyzer (`server/automation/telemetry/damperVelocityHistogram.js`)**: Categorizes 1000Hz suspension velocity into low-speed handling and high-speed curb bins.
 - **Brake Pad Taper Wear Auditor (`server/automation/inventory/brakePadWearAuditor.js`)**: Caliper leading vs trailing edge thickness degradation and thermal friction decay model.
-
-### 🧠 Strategic Intelligence & Race Control
-- **VSC Opportunistic Pit Delta Calculator (`server/automation/strategy/vscPitAdvantage.js`)**: Quantifies race time saved when taking cheap stops under Virtual Safety Car.
-- **ECU Fuel Mixture Map Selector (`server/automation/strategy/fuelMixtureSelector.js`)**: Dynamic auto-switching between MAP 1 (Attack), MAP 2 (Standard), and MAP 3 (Extreme Save).
-- **Surface Evaporation & Wind Chill Model (`server/automation/weather/evaporationThermalModel.js`)**: Tetens vapor pressure formula predicting track drying rates.
-- **Multi-Sensor Anomaly Clustering (`server/automation/ai/faultSignatureClassifier.js`)**: Automated classification of boost leaks, scavenge pump drops, and wheel vibration.
-
-### 🧪 Automated Testing & Technical Handbooks
-- **Automated Unit Tests (`server/tests/yawMomentTest.js`, `server/tests/vscStrategyTest.js`)**: Verified torque splits, damper velocity bins, VSC deltas, and fuel map transitions.
-- **Damper Tuning Handbook (`docs/DAMPER_VELOCITY_GUIDE.md`)**: Comprehensive engineering manual on 4-way damper histograms and curb compliance.
-- **FIA GT3 BoP Regulation Handbook (`docs/BOP_REGULATION_STANDARDS.md`)**: Balance of performance specifications, ballast rules, and air restrictor parameters.
-
----
-
-## [3.2.0-championship] - 2026-11-28
-
-### 🏎️ Telemetry & Vehicle Dynamics Enhancements
-- Tire Graining & Blistering Detector, EPS Torque Feedback Analyzer, Cylinder EGT Balancing.
-- Wet-to-Dry Crossover Predictor, Undercut Probability Matrix, Track Limits Violation Auditor.
