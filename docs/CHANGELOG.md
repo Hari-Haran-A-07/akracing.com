@@ -1,5 +1,29 @@
 # 📜 Changelog - Ajith Kumar Racing Ecosystem
 
+## [3.6.0-velocity] - 2026-12-03
+
+### ⚙️ Powertrain, Chassis Sensors & Telemetry Normalization
+- **Cosworth ICD Telemetry Support (`server/utils/telemetryNormalizer.js`)**: Implemented full Cosworth channel mapping alongside MoTeC and Bosch Motorsport formats.
+- **Gearbox Oil Thermal Monitor (`server/automation/telemetry/gearboxOilThermalMonitor.js`)**: Monitors sequential transaxle oil temperatures, pump pressure, and cooler fan overrides.
+- **Coolant Cavitation Guard (`server/automation/telemetry/coolantCavitationGuard.js`)**: Computes dynamic coolant boiling margin from cap pressure to protect cylinder heads.
+- **Counter-Steer Recovery Detector (`server/automation/telemetry/counterSteerDetector.js`)**: Measures steering angular velocity and opposing lateral G loads to flag snap oversteer saves.
+- **Laser Ride-Height & Plank Monitor (`server/automation/telemetry/plankWearMonitor.js`)**: Tracks high-speed bottoming strikes against the FIA `9.0 mm` legal skid-block floor.
+
+### 🧠 Strategy, Stewards, Weather, Inventory & AI
+- **Wet-to-Intermediate Crossover Planner (`server/automation/strategy/interCrossoverPlanner.js`)**: Evaluates rain fade and full-wet carcass overheating to time intermediate switches.
+- **Pit Rejoin Clean-Air Predictor (`server/automation/strategy/pitRejoinPredictor.js`)**: Projects track-position rejoin deltas relative to competitor packs.
+- **Fuel Lift-and-Coast Calculator (`server/automation/strategy/liftAndCoastCalculator.js`)**: Computes early lift distance per braking zone and pace cost per liter saved.
+- **FCY Countdown Auditor (`server/automation/stewards/fcyCountdownAuditor.js`)**: Audits `80 km/h` Full Course Yellow transitions and deceleration smoothness.
+- **Solar Grip Evolution Model (`server/automation/weather/solarGripEvolutionModel.js`)**: Forecasts asphalt temperature shifts from solar irradiance and cloud cover.
+- **Driveshaft & CV Fatigue Tracker (`server/automation/inventory/driveshaftFatigueTracker.js`)**: Tracks standing-launch shock loads and curb impacts on rear half-shafts.
+- **Out-Lap Warm-Up Advisor (`server/automation/ai/outlapWarmupAdvisor.js`)**: Advises braking/lateral load warm-up tactics out of tire blankets.
+
+### 🧪 Automated Testing & Documentation
+- **Strict Assertion Suites (`server/tests/powertrainChassisSensorsTest.js`, `server/tests/raceControlStrategySuiteTest.js`)**: Added full coverage integrated into `npm test`.
+- **Technical Manual (`docs/POWERTRAIN_THERMAL_PLANK_MANUAL.md`)**: Documented cooling boiling curves, transaxle caps, and plank thickness limits.
+
+---
+
 ## [3.5.0-endurance] - 2026-12-02
 
 ### 🛠️ Chassis, Braking & Power Systems
@@ -14,30 +38,3 @@
 - **Pit Blend-Line Auditor (`server/automation/stewards/pitBlendLineMonitor.js`)**: Detects white blend-line crossings at pit entry and pit exit.
 - **Engine Mileage & Over-Rev Auditor (`server/automation/inventory/engineMileageAuditor.js`)**: Tracks weighted power-unit hours and downshift over-rev fatigue.
 - **Driver Consistency Scorer (`server/automation/ai/driverConsistencyScorer.js`)**: Evaluates lap time and apex speed standard deviations across stints.
-
-### 🧪 Automated Testing & Documentation
-- **Unit Test Suites (`server/tests/chassisElectricalTest.js`, `server/tests/enduranceOpsTest.js`)**: Strict `node:assert/strict` coverage integrated into `npm test` alongside `ecosystemTest.js`.
-- **Technical Manual (`docs/CHASSIS_ELECTRICAL_HANDBOOK.md`)**: Documented braking weight transfer, ABS slip bands, and 12V load shedding hierarchy.
-
----
-
-## [3.4.0-apex] - 2026-12-01
-
-### 🛞 Telemetry, Traction & Tire Engineering
-- **Tire Pressure Thermal Compensator (`server/automation/telemetry/tirePressureCompensator.js`)**: Ideal Gas Law cold-to-hot inflation predictor and live contact-patch window auditor.
-- **Traction Control Slip Modulator (`server/automation/telemetry/tractionControlModulator.js`)**: Dynamic wheel-slip excess controller with two-stage ignition retard and cylinder fuel-cut logic.
-
-### 🏁 Race Operations, Stewards & Wet Weather
-- **Safety Car Restart Planner (`server/automation/strategy/scRestartPlanner.js`)**: Balances weaving/brake-drag heat retention against fuel margin before green-flag restarts.
-- **Stint & Pit Dwell Compliance Monitor (`server/automation/stewards/stintComplianceMonitor.js`)**: Tracks maximum continuous driver stint caps and mandatory minimum pit lane dwell compliance.
-- **Dynamic Aquaplaning Risk Model (`server/automation/weather/aquaplaningRiskModel.js`)**: Estimates critical hydroplaning speeds across tire tread wear and standing water depths.
-
----
-
-## [3.3.0-pinnacle] - 2026-11-30
-
-### 🏎️ Vehicle Dynamics & Active Controls
-- **Submodule Configuration Fix (`.gitmodules`)**: Cleaned unescaped quotation syntax resolving git parser warnings.
-- **Active Yaw Moment Controller (`server/automation/telemetry/yawMomentController.js`)**: Calculates target yaw rate and active torque-vectoring differential split.
-- **Damper Velocity Histogram Analyzer (`server/automation/telemetry/damperVelocityHistogram.js`)**: Categorizes 1000Hz suspension velocity into low-speed handling and high-speed curb bins.
-- **Brake Pad Taper Wear Auditor (`server/automation/inventory/brakePadWearAuditor.js`)**: Caliper leading vs trailing edge thickness degradation and thermal friction decay model.

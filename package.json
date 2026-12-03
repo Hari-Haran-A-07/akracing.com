@@ -1,6 +1,6 @@
 {
   "name": "akracing-ecosystem",
-  "version": "3.5.0-endurance",
+  "version": "3.6.0-velocity",
   "description": "Ajith Kumar Racing Official Enterprise Platform & Polyglot Motorsport OS",
   "main": "server/server.js",
   "scripts": {
@@ -8,7 +8,7 @@
     "server": "nodemon server/server.js",
     "client": "npm run dev --prefix client",
     "build": "npm run build --prefix client",
-    "test": "node server/tests/ecosystemTest.js && node server/tests/tireGrainingTest.js && node server/tests/crossoverPredictorTest.js && node server/tests/trackLimitsTest.js && node server/tests/boostCompensatorTest.js && node server/tests/yawMomentTest.js && node server/tests/vscStrategyTest.js && node server/tests/tirePressureTcTest.js && node server/tests/raceOpsComplianceTest.js && node server/tests/chassisElectricalTest.js && node server/tests/enduranceOpsTest.js"
+    "test": "node server/tests/ecosystemTest.js && node server/tests/tireGrainingTest.js && node server/tests/crossoverPredictorTest.js && node server/tests/trackLimitsTest.js && node server/tests/boostCompensatorTest.js && node server/tests/yawMomentTest.js && node server/tests/vscStrategyTest.js && node server/tests/tirePressureTcTest.js && node server/tests/raceOpsComplianceTest.js && node server/tests/chassisElectricalTest.js && node server/tests/enduranceOpsTest.js && node server/tests/powertrainChassisSensorsTest.js && node server/tests/raceControlStrategySuiteTest.js"
   },
   "keywords": [
     "ajith-kumar-racing",
