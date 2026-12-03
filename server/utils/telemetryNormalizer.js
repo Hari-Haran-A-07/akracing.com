@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Telemetry Stream Normalizer
  * Ingests divergent logger outputs (MoTeC, Bosch Motorsport, Cosworth) into unified AKR telemetry format.
  */
@@ -10,6 +10,16 @@ export const normalizeTelemetryFrame = (rawFrame, loggerBrand = 'MOTEC') => {
       gear: rawFrame.gear_act || 0,
       throttlePct: (rawFrame.ath || 0) * 100,
       brakePct: (rawFrame.p_brake_f || 0) * 0.8,
+    };
+  }
+
+  if (loggerBrand === 'COSWORTH') {
+    return {
+      speedKmh: rawFrame.veh_speed_kph || 0,
+      rpm: rawFrame.eng_rpm || 0,
+      gear: rawFrame.trans_gear || 0,
+      throttlePct: rawFrame.aps_pct || 0,
+      brakePct: Math.min(100, (rawFrame.brk_press_front_bar || 0) * 1.15),
     };
   }
 
