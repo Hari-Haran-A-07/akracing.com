@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Paddock Alert Notification Dispatcher
  * Broadcasts urgent race control flags and pit orders to pit crew headsets,
  * Google Chat Webhooks, and Race Director dashboard.
@@ -15,7 +15,7 @@ export const dispatchPaddockAlert = async (alert) => {
     dispatchedAt: new Date().toISOString()
   };
 
-  console.log([PaddockAlert][\] \);
+  console.log(`[PaddockAlert][${priority}] ${channel}: ${message}`);
   return { success: true, alert: payload };
 };
 

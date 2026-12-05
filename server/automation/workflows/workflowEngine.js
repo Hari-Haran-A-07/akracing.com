@@ -1,4 +1,4 @@
-﻿/**
+/**
  * AKR Google Cloud Workflows Orchestration Engine
  * Coordinates asynchronous, multi-step motorsport pipelines with state management,
  * retry backoff, exponential jitter, and execution step tracing.
@@ -17,15 +17,15 @@ export class WorkflowEngine {
    */
   async triggerWorkflow(workflowName, inputPayload = {}) {
     const executionId = 'exec-' + randomUUID();
-    const startTime = Date.now();
+    const timestamp = new Date().toISOString();
 
     const record = {
       id: executionId,
       workflow: workflowName,
       status: 'RUNNING',
-      startTime: new Date().toISOString(),
+      startTime: timestamp,
       currentStep: 'INITIALIZE',
-      logs: [[] Workflow  initialized with payload: ],
+      logs: [`[${timestamp}] Workflow ${workflowName} initialized with payload: ${JSON.stringify(inputPayload)}`],
       input: inputPayload,
       result: null,
       error: null
@@ -43,7 +43,7 @@ export class WorkflowEngine {
     if (!record) return null;
 
     record.currentStep = stepName;
-    record.logs.push([] [] );
+    record.logs.push(`[${stepName}] ${logMessage}`);
     return record;
   }
 
@@ -58,7 +58,7 @@ export class WorkflowEngine {
     record.endTime = new Date().toISOString();
     record.result = result;
     record.error = error ? error.message || String(error) : null;
-    record.logs.push([] Execution finalized with status );
+    record.logs.push(`[${record.endTime}] Execution finalized with status ${record.status}`);
     return record;
   }
 
@@ -78,4 +78,3 @@ export class WorkflowEngine {
 }
 
 export const defaultWorkflowEngine = new WorkflowEngine();
-export default defaultWorkflowEngine;
