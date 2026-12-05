@@ -1,4 +1,4 @@
-﻿/**
+/**
  * HTTP Cache-Control Middleware
  * Optimizes response latency and edge CDN caching headers for static assets and API routes.
  */
@@ -14,7 +14,7 @@ export const cacheControl = (maxAgeSeconds = 300, isPrivate = false) => {
     const visibility = isPrivate ? 'private' : 'public';
     res.setHeader(
       'Cache-Control',
-      \, max-age=\, stale-while-revalidate=60
+      `${visibility}, max-age=${maxAgeSeconds}, stale-while-revalidate=60`
     );
 
     next();
