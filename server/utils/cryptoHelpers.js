@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Cryptographic & Checksum Utilities
  * Used for telemetry payload integrity verification and order signature generation.
  */
@@ -20,7 +20,7 @@ export const generateSecureToken = (bytes = 32) => {
 export const generateOrderReference = (prefix = 'AKR') => {
   const dateStr = new Date().toISOString().slice(2, 10).replace(/-/g, '');
   const randomSuffix = randomBytes(3).toString('hex').toUpperCase();
-  return \-\-\;
+  return `${prefix}-${dateStr}-${randomSuffix}`;
 };
 
 export default { computeChecksum, verifyChecksum, generateSecureToken, generateOrderReference };

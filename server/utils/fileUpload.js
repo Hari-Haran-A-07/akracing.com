@@ -1,4 +1,4 @@
-﻿/**
+/**
  * File Upload Security Validator
  * Validates high-resolution media centre uploads for size, MIME type, and extension safety.
  */
@@ -14,11 +14,12 @@ export const validateUploadedFile = (file) => {
   }
 
   if (!ALLOWED_MIME_TYPES.includes(file.mimetype)) {
-    errors.push(Disallowed MIME type: \. Allowed: \);
+    errors.push(`Disallowed MIME type: ${file.mimetype}. Allowed: ${ALLOWED_MIME_TYPES.join(', ')}`);
   }
 
   if (file.size > MAX_FILE_SIZE_BYTES) {
-    errors.push(File size (\MB) exceeds 25MB limit);
+    const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+    errors.push(`File size (${sizeMb}MB) exceeds 25MB limit`);
   }
 
   return {
