@@ -1,5 +1,26 @@
 # 📜 Changelog - Ajith Kumar Racing Ecosystem
 
+## [3.8.0-integrity] - 2026-12-05
+
+### 🔧 Server Syntax Integrity & Core Restoration
+- **15-Module Server Restoration**: Restored broken template literals, UTF-8 encoding, and unref'd background timers across `cryptoHelpers.js`, `fileUpload.js`, `cacheControl.js`, `timing.js`, `automatedTelemetrySummarizer.js`, `lapCommentaryFlow.js`, `pressTranslationFlow.js`, `telemetryStreamer.js`, `storageOptimizationFlow.js`, `cloudTasksQueue.js`, `workflowEngine.js`, `paddockAlertDispatcher.js`, `canBusParser.js`, `fuelConsumptionCalculator.js`, and `pitStopCrewOptimizer.js`.
+
+### 🏎️ Drivetrain, Power & Endurance Safety Modules
+- **Differential Lock Analyzer (`server/automation/telemetry/differentialLockAnalyzer.js`)**: Evaluates power vs coast ramp locking and rear wheel differential spin.
+- **Alternator Health Monitor (`server/automation/telemetry/alternatorHealthMonitor.js`)**: Monitors stator temperatures and AC rectifier diode ripple.
+- **Fuel Starvation Guard (`server/automation/strategy/fuelStarvationGuard.js`)**: Flags collector pick-up starvation risks under high-G sweepers at low tank levels.
+- **Thermal Undercut Solver (`server/automation/strategy/thermalUndercutSolver.js`)**: Solves 3-lap undercut vs overcut time deltas factoring cold tire warm-up.
+- **Grid Box Alignment Auditor (`server/automation/stewards/gridBoxAlignmentAuditor.js`)**: Detects pre-lights creep and standing-start box alignment offsets.
+- **Crosswind Gust Analyzer (`server/automation/weather/crosswindGustAnalyzer.js`)**: Calculates yaw angles and lateral aero side forces under crosswind gusts.
+- **Wheel Bearing Fatigue Monitor (`server/automation/inventory/wheelBearingFatigueMonitor.js`)**: Tracks hub RMS vibration and bearing grease thermal wear across all 4 corners.
+- **Race Briefing Synthesizer (`server/automation/ai/raceBriefingSynthesizer.js`)**: Prioritizes critical telemetry and strategy calls for pit-wall engineers.
+
+### 🧪 Automated Testing & Documentation
+- **Strict Assertion Suites (`server/tests/restoredCoreModulesTest.js`, `server/tests/drivetrainThermalStrategyTest.js`, `server/tests/gridWeatherBearingBriefingTest.js`)**: Added full coverage integrated into `npm test` (18 total test scripts).
+- **Technical Manual (`docs/DRIVETRAIN_SYNTAX_AUDIT_HANDBOOK.md`)**: Documented the server restoration sweep, LSD tuning rules, and fuel reserve thresholds.
+
+---
+
 ## [3.7.0-apex-gt] - 2026-12-04
 
 ### 🔋 Hybrid Power, Camber Diagnostics & Sensor Fusion
@@ -7,25 +28,3 @@
 - **MGU-K Hybrid Harvest Controller (`server/automation/telemetry/hybridHarvestController.js`)**: Enforces lap regen caps, SOC ceilings, and `56 °C` battery thermal derating.
 - **IMO Camber Gradient Analyzer (`server/automation/telemetry/camberGradientAnalyzer.js`)**: Evaluates inner/middle/outer infrared tire tread spreads for camber and inflation setup tuning.
 - **GPS-IMU & Beacon Verifier (`server/automation/telemetry/gpsBeaconVerifier.js`)**: Validates HDOP lock quality, wheel-vs-GPS speed drift, and FIA transponder jitter.
-
-### 🏁 Race Operations, Pit Safety & Endurance Wear
-- **Safety Car Wave-By Planner (`server/automation/strategy/waveByPlanner.js`)**: Predicts whether intervening lapped cars clear before green-flag restarts.
-- **Fuel-Load Weight Sensitivity (`server/automation/strategy/fuelWeightSensitivity.js`)**: Calculates per-kilogram lap time sensitivity across qualifying trim vs full endurance fuel loads.
-- **Pit Box Hardware Safety Interlock (`server/automation/stewards/pitSafetyInterlock.js`)**: Enforces fuel nozzle, airjack retraction, 4-wheel gun torque, and pit lane clearance before release.
-- **Night & Wet-Spray Visibility Model (`server/automation/weather/nightSprayVisibilityModel.js`)**: Estimates driver sightline index under night headlight backscatter and heavy rain spray.
-- **Carbon Clutch Fatigue Auditor (`server/automation/inventory/clutchPackFatigueAuditor.js`)**: Tracks launch slip energy (kJ) and surface glazing incidents.
-
-### 🧪 Automated Testing & Documentation
-- **Strict Assertion Suites (`server/tests/hybridCamberGpsTest.js`, `server/tests/enduranceSafetyLogisticsTest.js`)**: Added full coverage integrated into `npm test` (15 total automated suites).
-- **Technical Manual (`docs/HYBRID_CAMBER_INTERLOCK_GUIDE.md`)**: Documented hybrid derating, IMO alignment tables, and pit release interlock rules.
-
----
-
-## [3.6.0-velocity] - 2026-12-03
-
-### ⚙️ Powertrain, Chassis Sensors & Telemetry Normalization
-- **Cosworth ICD Telemetry Support (`server/utils/telemetryNormalizer.js`)**: Implemented full Cosworth channel mapping alongside MoTeC and Bosch Motorsport formats.
-- **Gearbox Oil Thermal Monitor (`server/automation/telemetry/gearboxOilThermalMonitor.js`)**: Monitors sequential transaxle oil temperatures, pump pressure, and cooler fan overrides.
-- **Coolant Cavitation Guard (`server/automation/telemetry/coolantCavitationGuard.js`)**: Computes dynamic coolant boiling margin from cap pressure to protect cylinder heads.
-- **Counter-Steer Recovery Detector (`server/automation/telemetry/counterSteerDetector.js`)**: Measures steering angular velocity and opposing lateral G loads to flag snap oversteer saves.
-- **Laser Ride-Height & Plank Monitor (`server/automation/telemetry/plankWearMonitor.js`)**: Tracks high-speed bottoming strikes against the FIA `9.0 mm` legal skid-block floor.
