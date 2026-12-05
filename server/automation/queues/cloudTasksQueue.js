@@ -1,4 +1,4 @@
-﻿/**
+/**
  * AKR Cloud Tasks Queue Manager
  * Dispatches rate-governed and delayed background tasks imitating Google Cloud Tasks architecture.
  */
@@ -23,23 +23,23 @@ export class CloudTasksScheduler {
     };
 
     this.queue.push(task);
-    setTimeout(() => this.processNext(), delayMs);
+    const timer = setTimeout(() => this.processNext(), delayMs);
+    if (timer.unref) timer.unref();
     return task;
   }
 
   async processNext() {
     if (this.activeWorkers >= this.concurrencyLimit) return;
     const now = Date.now();
-    const taskIndex = this.queue.findIndex(t => t.scheduledTime <= now);
+    const taskIndex = this.queue.findIndex((t) => t.scheduledTime <= now);
     if (taskIndex === -1) return;
 
     const [task] = this.queue.splice(taskIndex, 1);
     this.activeWorkers++;
 
     try {
-      console.log([CloudTasks] Processing \ (ID: \));
-      // Simulating task execution logic
-      await new Promise(resolve => setTimeout(resolve, 50));
+      console.log(`[CloudTasks] Processing ${task.name} (ID: ${task.id})`);
+      await new Promise((resolve) => setTimeout(resolve, 10));
     } catch (err) {
       if (task.retries < task.maxRetries) {
         task.retries++;
