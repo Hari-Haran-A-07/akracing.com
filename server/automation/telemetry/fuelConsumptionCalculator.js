@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Fuel Stint & Consumption Automation Model
  * Calculates fuel burn rate per lap, target lift-and-coast delta, and maximum stint length.
  */
@@ -19,7 +19,7 @@ export const calculateFuelStint = (fuelCapacityLiters = 120, fuelRemainingLiters
     isStintCritical,
     fuelDeficitLiters: Math.max(0, parseFloat(fuelDeficit.toFixed(2))),
     strategyAdvice: isStintCritical
-      ? TARGET FUEL SAVE: Lift-and-coast \L per lap to avoid splash-and-dash
+      ? `TARGET FUEL SAVE: Lift-and-coast ${targetSavingPerLap}L per lap to avoid splash-and-dash`
       : 'FUEL ON TARGET: Maximum engine map authorized',
     calculatedAt: new Date().toISOString(),
   };
