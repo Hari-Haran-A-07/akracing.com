@@ -1,4 +1,4 @@
-﻿// Standardized API response utilities for AKR platform
+// Standardized API response utilities for AKR platform
 
 export const sendSuccess = (res, data, message = 'Success', statusCode = 200) => {
   return res.status(statusCode).json({
@@ -20,16 +20,21 @@ export const sendError = (res, message = 'An error occurred', statusCode = 500, 
 };
 
 export const sendPaginated = (res, data, page, limit, total) => {
+  const safePage = Math.max(1, parseInt(page, 10) || 1);
+  const safeLimit = Math.max(1, parseInt(limit, 10) || 10);
+  const safeTotal = Math.max(0, Number(total) || 0);
+  const pages = safeTotal === 0 ? 0 : Math.ceil(safeTotal / safeLimit);
+
   return res.status(200).json({
     success: true,
     data,
     pagination: {
-      page: Number(page),
-      limit: Number(limit),
-      total,
-      pages: Math.ceil(total / limit),
-      hasNext: page * limit < total,
-      hasPrev: page > 1,
+      page: safePage,
+      limit: safeLimit,
+      total: safeTotal,
+      pages,
+      hasNext: safePage * safeLimit < safeTotal,
+      hasPrev: safePage > 1 && pages > 0,
     },
     timestamp: new Date().toISOString(),
   });
