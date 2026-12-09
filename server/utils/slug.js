@@ -1,4 +1,4 @@
-﻿// URL slug generation and parsing utilities for AKR platform
+// URL slug generation and parsing utilities for AKR platform
 
 /**
  * Converts a string into a URL-friendly slug.
@@ -6,8 +6,8 @@
  * @returns {string} URL-safe slug
  */
 export const slugify = (text) => {
-  return text
-    .toString()
+  if (text === null || text === undefined) return '';
+  return String(text)
     .toLowerCase()
     .trim()
     .replace(/\s+/g, '-')
@@ -24,7 +24,8 @@ export const slugify = (text) => {
  * @returns {string} Human-readable title
  */
 export const deslugify = (slug) => {
-  return slug
+  if (slug === null || slug === undefined) return '';
+  return String(slug)
     .replace(/-and-/g, ' & ')
     .replace(/-/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase());
@@ -37,11 +38,11 @@ export const deslugify = (slug) => {
  * @returns {string} Unique slug
  */
 export const uniqueSlug = (text, existing = []) => {
-  let slug = slugify(text);
+  const base = slugify(text) || 'item';
   let counter = 1;
-  let candidate = slug;
+  let candidate = base;
   while (existing.includes(candidate)) {
-    candidate = slug + '-' + counter;
+    candidate = `${base}-${counter}`;
     counter++;
   }
   return candidate;
