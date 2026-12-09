@@ -1,29 +1,32 @@
 # 📜 Changelog - Ajith Kumar Racing Ecosystem
 
-## [3.11.0-shield] - 2026-12-08
+## [3.12.0-titan] - 2026-12-09
 
-### 🛡️ Security & Request Pipeline Hardening
-- **Recursive Payload Sanitization (`server/middleware/payloadSanitizer.js`)**: Added recursive object/array sanitization and prototype-pollution key filtering (`__proto__`, `constructor`, `prototype`).
-- **Timing-Safe API Key Auth (`server/middleware/apiKeyAuth.js`)**: Rejected non-string query array inputs and enforced `crypto.timingSafeEqual` key matching.
-- **Control Room IP Normalization (`server/middleware/ipFilter.js`)**: Normalized `::ffff:` IPv4-mapped IPv6 addresses with safe `req.socket` fallback.
+### 🔒 Middleware & Utility Resilience
+- **CORS Policy Hardening (`server/middleware/corsPolicy.js`)**: Enforced `Vary: Origin`, tightened `.akracing.com` subdomain matching, and blocked disallowed preflight origins.
+- **Error Handler Safety (`server/middleware/errorHandler.js`)**: Added `res.headersSent` guard, honored `err.statusCode`, and masked internal 5xx error messages in production.
+- **Null-Safe Slugs (`server/utils/slug.js`)**: Handled `null`/`undefined` inputs safely across `slugify`, `deslugify`, and `uniqueSlug`.
 
-### 🏎️ Aero Stability, Drivetrain & Endurance Safety
-- **Front Splitter Stall & Porpoising Detector (`server/automation/telemetry/aeroStallPorpoisingDetector.js`)**: Identifies high-speed ride-height stall and vertical oscillation resonance.
-- **Serpentine Belt Slip Monitor (`server/automation/telemetry/beltSlipMonitor.js`)**: Audits crank-to-alternator RPM drive ratios for tensioner slip and shredding.
-- **Rain Red-Flag Cutoff Predictor (`server/automation/strategy/rainRedFlagPredictor.js`)**: Forecasts minutes until standing water depth exceeds FIA `8.0 mm` limits.
-- **Driver Swap Restraint Auditor (`server/automation/stewards/driverSwapSafetyAuditor.js`)**: Verifies 6-point harness, HANS tethers, window net, and radio intercom checks before release.
-- **Airbox Filter Restriction Monitor (`server/automation/inventory/airboxFilterMonitor.js`)**: Tracks WOT intake plenum vacuum drop (`mbar`) across dusty endurance stints.
+### 🏎️ Chassis, Strategy, Weather & Race Control Systems
+- **Brake Fluid Boil Monitor (`server/automation/telemetry/brakeFluidBoilMonitor.js`)**: Evaluates moisture-adjusted DOT4 boiling margins and pedal creep.
+- **Damper Thermal Fade Monitor (`server/automation/telemetry/damperFadeMonitor.js`)**: Monitors nitrogen gas retention and damper body viscosity fade.
+- **Turbo Compressor Surge Monitor (`server/automation/telemetry/turboSurgeMonitor.js`)**: Detects lift-off compressor flutter and blow-off valve lag.
+- **4-Corner Weight Analyzer (`server/automation/telemetry/cornerWeightAnalyzer.js`)**: Computes front/rear distribution and 50% diagonal cross-weight balance.
+- **Splash-and-Dash Solver (`server/automation/strategy/splashDashSolver.js`)**: Compares late-race lean fuel-save pace loss against splash stop delta.
+- **Overtake Lap Predictor (`server/automation/strategy/overtakeLapPredictor.js`)**: Forecasts closing rate catch lap and passing feasibility.
+- **Endurance Power Scheduler (`server/automation/strategy/enduranceThermalPowerScheduler.js`)**: Balances night LED high-beams and cool-suit duty cycle under tight alternator headroom.
+- **Yellow-Flag Lift Auditor (`server/automation/stewards/yellowSectorLiftAuditor.js`)**: Audits qualifying single/double yellow throttle lift and speed drop compliance.
+- **Magnus Dewpoint Model (`server/automation/weather/dewpointCondensationModel.js`)**: Warns of greasy night tarmac condensation near dewpoint.
+- **Aero Structural Fatigue Tracker (`server/automation/inventory/aeroStructuralFatigueTracker.js`)**: Tracks gravel excursions and rear diffuser/endplate tap impulses.
+- **Cockpit Radio Priority Ranker (`server/automation/ai/pitRadioPriorityRanker.js`)**: Suppresses low-priority chatter during high-G cornering or heavy braking.
 
 ### 🧪 Automated Testing & Documentation
-- **Strict Assertion Suites (`server/tests/middlewareHardeningSuiteTest.js`, `server/tests/aeroEnduranceSafetySuiteTest.js`)**: Added full coverage integrated into `npm test` (23 total suites).
-- **Technical Manual (`docs/MIDDLEWARE_AERO_SAFETY_GUIDE.md`)**: Documented middleware hardening rules and trackside safety triggers.
+- **Strict Assertion Suites (`server/tests/middlewareAndSlugHardeningTest.js`, `server/tests/enduranceEngineeringBatchTest.js`)**: Added full coverage integrated into `npm test` (25 total automated suites).
+- **Technical Manual (`docs/THERMAL_FLUID_YELLOW_HANDBOOK.md`)**: Documented DOT4 boil tolerances, night dewpoint thresholds, and yellow-flag lift compliance.
 
 ---
 
-## [3.10.0-fortress] - 2026-12-07
+## [3.11.0-shield] - 2026-12-08
 
-### 🛡️ Security Hardening & Utility Resilience
-- **Constant-Time Webhook Verification (`server/middleware/webhookSignature.js`)**: Switched HMAC digest comparison to `crypto.timingSafeEqual` with buffer length checks.
-- **mTLS Socket Verification (`server/middleware/mtlsVerification.js`)**: Rejected empty `{}` peer certificates and unauthorized sockets in production.
-- **Safe Telemetry CSV Exporter (`server/utils/csvExport.js`)**: Added RFC 4180 escaping, formula-injection neutralization, and nullish fuel defaults (`?? 3.8`).
-- **Pagination Bounds Guard (`server/utils/responseHelpers.js`)**: Eliminated zero/negative `limit` division errors in `sendPaginated`.
+### 🛡️ Security & Request Pipeline Hardening
+- **Recursive Payload Sanitization (`server/middleware/payloadSanitizer.js`)**, **Timing-Safe API Key Auth (`server/middleware/apiKeyAuth.js`)**, and **Control Room IP Normalization (`server/middleware/ipFilter.js`)**.
