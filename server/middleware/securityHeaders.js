@@ -1,4 +1,4 @@
-﻿// Security headers middleware for AKR Motorsport API
+// Security headers middleware for AKR Motorsport API
 
 export const securityHeaders = (req, res, next) => {
   // Prevent clickjacking
@@ -10,8 +10,9 @@ export const securityHeaders = (req, res, next) => {
   // Enable XSS protection
   res.setHeader('X-XSS-Protection', '1; mode=block');
 
-  // Referrer policy
+  // Referrer & Cross-Origin isolation policy
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
 
   // Permissions policy
   res.setHeader(
@@ -19,8 +20,14 @@ export const securityHeaders = (req, res, next) => {
     'camera=(), microphone=(), geolocation=(self), payment=(self)'
   );
 
-  // Remove powered by header
-  res.removeHeader('X-Powered-By');
+  if (process.env.NODE_ENV === 'production') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+
+  // Safely strip framework signature when supported
+  if (typeof res.removeHeader === 'function') {
+    res.removeHeader('X-Powered-By');
+  }
 
   // Custom AKR header
   res.setHeader('X-AKR-Platform', 'Motorsport-v1');
