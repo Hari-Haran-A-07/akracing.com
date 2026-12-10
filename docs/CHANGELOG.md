@@ -1,32 +1,28 @@
 # 📜 Changelog - Ajith Kumar Racing Ecosystem
 
-## [3.12.0-titan] - 2026-12-09
+## [3.13.0-zenith] - 2026-12-10
 
-### 🔒 Middleware & Utility Resilience
-- **CORS Policy Hardening (`server/middleware/corsPolicy.js`)**: Enforced `Vary: Origin`, tightened `.akracing.com` subdomain matching, and blocked disallowed preflight origins.
-- **Error Handler Safety (`server/middleware/errorHandler.js`)**: Added `res.headersSent` guard, honored `err.statusCode`, and masked internal 5xx error messages in production.
-- **Null-Safe Slugs (`server/utils/slug.js`)**: Handled `null`/`undefined` inputs safely across `slugify`, `deslugify`, and `uniqueSlug`.
+### 🛡️ Middleware, Auth & Rate-Limit Hardening
+- **Rate Limiter Resilience (`server/middleware/rateLimiter.js`)**: Added socket fallback, `Retry-After` HTTP headers on 429s, and `.unref()` cleanup timer.
+- **Security Headers Hardening (`server/middleware/securityHeaders.js`)**: Added COOP header, guarded `res.removeHeader`, and enforced production HSTS.
+- **Auth Middleware Timing Safety (`server/middleware/auth.js`)**: Verified `x-admin-key` via `crypto.timingSafeEqual`, added zero-dependency HS256 crypto fallback, and disabled `akr-demo-token` bypass in `production`.
 
-### 🏎️ Chassis, Strategy, Weather & Race Control Systems
-- **Brake Fluid Boil Monitor (`server/automation/telemetry/brakeFluidBoilMonitor.js`)**: Evaluates moisture-adjusted DOT4 boiling margins and pedal creep.
-- **Damper Thermal Fade Monitor (`server/automation/telemetry/damperFadeMonitor.js`)**: Monitors nitrogen gas retention and damper body viscosity fade.
-- **Turbo Compressor Surge Monitor (`server/automation/telemetry/turboSurgeMonitor.js`)**: Detects lift-off compressor flutter and blow-off valve lag.
-- **4-Corner Weight Analyzer (`server/automation/telemetry/cornerWeightAnalyzer.js`)**: Computes front/rear distribution and 50% diagonal cross-weight balance.
-- **Splash-and-Dash Solver (`server/automation/strategy/splashDashSolver.js`)**: Compares late-race lean fuel-save pace loss against splash stop delta.
-- **Overtake Lap Predictor (`server/automation/strategy/overtakeLapPredictor.js`)**: Forecasts closing rate catch lap and passing feasibility.
-- **Endurance Power Scheduler (`server/automation/strategy/enduranceThermalPowerScheduler.js`)**: Balances night LED high-beams and cool-suit duty cycle under tight alternator headroom.
-- **Yellow-Flag Lift Auditor (`server/automation/stewards/yellowSectorLiftAuditor.js`)**: Audits qualifying single/double yellow throttle lift and speed drop compliance.
-- **Magnus Dewpoint Model (`server/automation/weather/dewpointCondensationModel.js`)**: Warns of greasy night tarmac condensation near dewpoint.
-- **Aero Structural Fatigue Tracker (`server/automation/inventory/aeroStructuralFatigueTracker.js`)**: Tracks gravel excursions and rear diffuser/endplate tap impulses.
-- **Cockpit Radio Priority Ranker (`server/automation/ai/pitRadioPriorityRanker.js`)**: Suppresses low-priority chatter during high-G cornering or heavy braking.
+### 🏎️ Actuators, Strategy, Scrutineering & Weather
+- **Pneumatic Shift Actuator Monitor (`server/automation/telemetry/shiftActuatorMonitor.js`)**: Detects low air bottle pressure, sluggish shifts, and neutral drops.
+- **Brake-by-Wire Monitor (`server/automation/telemetry/brakeByWireMonitor.js`)**: Audits rear hydraulic pressure tracking vs MGU-K regenerative blend.
+- **Pit Track-Position Estimator (`server/automation/strategy/pitDeltaTrackPositionEstimator.js`)**: Computes projected running position and post-pit buffer across pack intervals.
+- **Qualifying Release Timer (`server/automation/strategy/qualiReleaseTimer.js`)**: Schedules garage release gaps to keep out-laps clear of fast-lap traffic.
+- **Post-Race Scrutineering Auditor (`server/automation/stewards/postRaceScrutineeringAuditor.js`)**: Checks minimum homologated BoP scale mass and `1.0 L` residual fuel samples.
+- **Headwind Speed-Trap Compensator (`server/automation/weather/headwindSpeedTrapCompensator.js`)**: Adjusts aerodynamic pressure and braking marker offsets for straight-line wind direction.
+- **Splitter Skid Wear Tracker (`server/automation/inventory/splitterSkidWearTracker.js`)**: Monitors titanium skid-block wear and brake duct gravel hits.
 
 ### 🧪 Automated Testing & Documentation
-- **Strict Assertion Suites (`server/tests/middlewareAndSlugHardeningTest.js`, `server/tests/enduranceEngineeringBatchTest.js`)**: Added full coverage integrated into `npm test` (25 total automated suites).
-- **Technical Manual (`docs/THERMAL_FLUID_YELLOW_HANDBOOK.md`)**: Documented DOT4 boil tolerances, night dewpoint thresholds, and yellow-flag lift compliance.
+- **Strict Assertion Suites (`server/tests/rateLimitSecurityAuthTest.js`, `server/tests/enduranceScrutineeringSuiteTest.js`)**: Integrated into `npm test` (27 total automated suites).
+- **Technical Manual (`docs/SCRUTINEERING_BBW_HANDBOOK.md`)**: Documented post-race BoP rules, BBW fail-safe tolerances, and API middleware safeguards.
 
 ---
 
-## [3.11.0-shield] - 2026-12-08
+## [3.12.0-titan] - 2026-12-09
 
-### 🛡️ Security & Request Pipeline Hardening
-- **Recursive Payload Sanitization (`server/middleware/payloadSanitizer.js`)**, **Timing-Safe API Key Auth (`server/middleware/apiKeyAuth.js`)**, and **Control Room IP Normalization (`server/middleware/ipFilter.js`)**.
+### 🔒 Middleware & Utility Resilience
+- **CORS Policy Hardening (`server/middleware/corsPolicy.js`)**, **Error Handler Safety (`server/middleware/errorHandler.js`)**, and **Null-Safe Slugs (`server/utils/slug.js`)**.
