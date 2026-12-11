@@ -1,14 +1,18 @@
-﻿// Input validation utilities for AKR API
+// Input validation utilities for AKR API
 
 export const validateEmail = (email) => {
+  if (typeof email !== 'string') return false;
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
+  return emailRegex.test(email.trim());
 };
 
-export const validateRequired = (fields, body) => {
+export const validateRequired = (fields = [], body = {}) => {
   const missing = [];
+  const safeBody = body && typeof body === 'object' ? body : {};
+
   for (const field of fields) {
-    if (!body[field] || (typeof body[field] === 'string' && body[field].trim() === '')) {
+    const val = safeBody[field];
+    if (val === undefined || val === null || (typeof val === 'string' && val.trim() === '')) {
       missing.push(field);
     }
   }
@@ -23,13 +27,14 @@ export const sanitizeString = (str) => {
     .trim();
 };
 
-export const validatePagination = (query) => {
-  const page = Math.max(1, parseInt(query.page) || 1);
-  const limit = Math.min(100, Math.max(1, parseInt(query.limit) || 10));
+export const validatePagination = (query = {}) => {
+  const safeQuery = query && typeof query === 'object' ? query : {};
+  const page = Math.max(1, parseInt(safeQuery.page, 10) || 1);
+  const limit = Math.min(100, Math.max(1, parseInt(safeQuery.limit, 10) || 10));
   const skip = (page - 1) * limit;
   return { page, limit, skip };
 };
 
 export const isValidObjectId = (id) => {
-  return /^[0-9a-fA-F]{24}$/.test(id);
+  return typeof id === 'string' && /^[0-9a-fA-F]{24}$/.test(id);
 };
