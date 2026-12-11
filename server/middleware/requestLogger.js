@@ -1,4 +1,4 @@
-﻿// Request logging middleware for API monitoring
+// Request logging middleware for API monitoring
 const colors = {
   GET: '\x1b[32m',
   POST: '\x1b[33m',
@@ -10,8 +10,8 @@ const colors = {
 
 export const requestLogger = (req, res, next) => {
   const start = Date.now();
-  const method = req.method;
-  const url = req.originalUrl;
+  const method = req.method || 'GET';
+  const url = req.originalUrl || req.url || '/';
 
   res.on('finish', () => {
     const duration = Date.now() - start;
@@ -20,7 +20,7 @@ export const requestLogger = (req, res, next) => {
     const statusColor = status >= 400 ? '\x1b[31m' : '\x1b[32m';
 
     console.log(
-      [AKR]    - ms
+      `[AKR] ${color}${method}${colors.reset} ${url} ${statusColor}${status}${colors.reset} - ${duration}ms`
     );
   });
 
