@@ -1,7 +1,14 @@
-﻿// Date and time utility functions for AKR platform
+// Date and time utility functions for AKR platform
+
+const toValidDate = (date) => {
+  if (date === null || date === undefined || date === '') return null;
+  const d = new Date(date);
+  return Number.isNaN(d.getTime()) ? null : d;
+};
 
 export const formatRaceDate = (date) => {
-  const d = new Date(date);
+  const d = toValidDate(date);
+  if (!d) return '';
   return d.toLocaleDateString('en-GB', {
     weekday: 'long',
     year: 'numeric',
@@ -11,7 +18,8 @@ export const formatRaceDate = (date) => {
 };
 
 export const formatRaceTime = (date) => {
-  const d = new Date(date);
+  const d = toValidDate(date);
+  if (!d) return '';
   return d.toLocaleTimeString('en-GB', {
     hour: '2-digit',
     minute: '2-digit',
@@ -19,14 +27,21 @@ export const formatRaceTime = (date) => {
   });
 };
 
-export const isUpcoming = (date) => new Date(date) > new Date();
-export const isPast = (date) => new Date(date) < new Date();
+export const isUpcoming = (date) => {
+  const d = toValidDate(date);
+  return d ? d > new Date() : false;
+};
+
+export const isPast = (date) => {
+  const d = toValidDate(date);
+  return d ? d < new Date() : false;
+};
 
 export const getTimeDelta = (targetDate) => {
-  const now = new Date();
-  const target = new Date(targetDate);
-  const diff = target - now;
+  const target = toValidDate(targetDate);
+  if (!target) return { days: 0, hours: 0, minutes: 0, passed: true, invalid: true };
 
+  const diff = target - new Date();
   if (diff <= 0) return { days: 0, hours: 0, minutes: 0, passed: true };
 
   return {
@@ -38,7 +53,8 @@ export const getTimeDelta = (targetDate) => {
 };
 
 export const getRaceWeekend = (raceDate) => {
-  const d = new Date(raceDate);
+  const d = toValidDate(raceDate);
+  if (!d) return null;
   const friday = new Date(d);
   friday.setDate(d.getDate() - (d.getDay() + 2) % 7);
   const sunday = new Date(friday);
