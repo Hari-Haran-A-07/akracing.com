@@ -1,30 +1,25 @@
 # 📜 Changelog - Ajith Kumar Racing Ecosystem
 
-## [3.14.0-vanguard] - 2026-12-11
+## [3.15.0-apex-51] - 2026-12-25
 
-### 🔒 Request Pipeline & Validator Hardening
-- **Request Logger Restoration (`server/middleware/requestLogger.js`)**: Restored missing ANSI template literal backticks fixing runtime `ReferenceError` on response finish.
-- **Maintenance Bypass Guard (`server/middleware/maintenanceMode.js`)**: Blocked unset-key bypass vulnerability, switched to `crypto.timingSafeEqual`, and added HTTP `Retry-After: 300`.
-- **Request ID Injection Filter (`server/middleware/requestId.js`)**: Validated incoming `X-Request-ID` against strict alphanumeric regex to prevent CRLF injection.
-- **Input Validator Resilience (`server/utils/validators.js`)**: Guarded `null` bodies/queries and preserved valid `0`/`false` values in `validateRequired`.
+### 🔒 Core Middleware, Utilities & AI Fixes
+- **SSE & Header Guards (`server/middleware/compressionConfig.js`, `server/middleware/telemetryCompression.js`)**: Handled missing headers and substring `text/event-stream` detection.
+- **Transponder Secret Verification (`server/middleware/rateLimitExempt.js`)**: Replaced plain string header check with `crypto.timingSafeEqual` transponder secret validation.
+- **Protobuf & JWT Fallbacks (`server/utils/protoHelpers.js`, `server/utils/jwtHelpers.js`, `server/utils/dateHelpers.js`)**: Added binary buffer length bounds, int8 gear clamping, zero-dependency HS256 sync JWT fallback, and `Invalid Date` guards.
+- **True Purple Sectors & AI Diagnostics (`server/automation/bigquery/lapAnalyticsWorkflow.js`, `server/automation/ai/fanSentimentAnalyzer.js`, `server/automation/ai/telemetryDiagnosisFlow.js`)**: Computed true min-sector `theoreticalBestMs`, activated negative keyword scoring, and wired `oilTemp` + `downforceFrontKg` anomaly checks.
 
-### 🏎️ Trackside Operations, Strategy & Endurance Reliability
-- **Bump-Stop Travel Analyzer (`server/automation/telemetry/bumpStopAnalyzer.js`)**: Detects front/rear elastomer saturation during high-G cornering.
-- **Microsector Delta Tracker (`server/automation/telemetry/microSectorDeltaTracker.js`)**: Computes cumulative microsector pace color and delta vs personal-best reference splits.
-- **Safety-Car Fuel Extension Calculator (`server/automation/strategy/scFuelExtensionCalculator.js`)**: Quantifies liters saved under SC to extend green-flag stint length.
-- **Qualifying Track Evolution Model (`server/automation/strategy/qualiTrackEvolutionModel.js`)**: Calculates optimal garage hold seconds before dispatching for the final flying lap.
-- **Minimum Refueling Dwell Auditor (`server/automation/stewards/minRefuelTimeAuditor.js`)**: Audits stationary pit dwell time against regulated `2.35 L/s` fuel flow rules.
-- **Lightning Proximity Monitor (`server/automation/weather/lightningProximityMonitor.js`)**: Triggers amber standby (`<= 16 km`) and red-alert shelter directives (`<= 10 km`).
-- **Titanium Exhaust Fatigue Auditor (`server/automation/inventory/exhaustFatigueAuditor.js`)**: Tracks high-EGT exposure minutes and anti-lag thermal shocks.
-- **Driver Handover Aligner (`server/automation/ai/driverHandoverAligner.js`)**: Computes brake bias, TC, and ABS click adjustments for Pro/Am driver swaps.
+### 🏎️ 34 New Telemetry, Strategy, Steward, Weather, Inventory & AI Modules
+- **Telemetry Diagnostics (`server/automation/telemetry/`)**: `rimThermalSoakMonitor.js`, `voltageTransientMonitor.js`, `pitchSensitivityMonitor.js`, `throttlePlausibilityGuard.js`, `revLimiterBounceMonitor.js`, `caliperDustBootMonitor.js`, `crankcaseBlowbyMonitor.js`, `pitLimiterCalibrator.js`, `steeringFluidMonitor.js`, `diffuserStallDetector.js`, `trailBrakingScorer.js`, `kerbPinchFlatMonitor.js`.
+- **Race Strategy (`server/automation/strategy/`)**: `driverDriveTimePlanner.js`, `mandatoryPitWindowOptimizer.js`, `tireSetAllocationPlanner.js`, `fuelFlowMarginSolver.js`, `fcyEarlyBoxSolver.js`, `qualiTowSpacingPredictor.js`, `wetDryReadinessTimer.js`, `championshipPointsCalculator.js`, `dawnGripShiftForecaster.js`, `hybridDeploySectorPlanner.js`.
+- **Stewards, Weather, Inventory & AI**: `pitEntryBollardAuditor.js`, `formationLapAuditor.js`, `garageRepairTimeTracker.js`, `blueFlagEscalationTracker.js`, `barometricStormDetector.js`, `sprayHeadlightScatterModel.js`, `altitudeAirMassModel.js`, `propshaftBacklashTracker.js`, `batteryImpedanceMonitor.js`, `rimBeadSlipTracker.js`, `driverFatigueDriftMonitor.js`, `anomalyRootCauseExplainer.js`.
 
 ### 🧪 Automated Testing & Documentation
-- **Strict Assertion Suites (`server/tests/requestPipelineAndValidatorsTest.js`, `server/tests/enduranceTrackOpsBatchTest.js`)**: Integrated into `npm test` (29 total automated suites).
-- **Technical Manual (`docs/PIPELINE_AND_TRACK_OPS_HANDBOOK.md`)**: Documented pipeline fixes and trackside safety thresholds.
+- **5 New Strict Test Suites**: `coreHardeningDec25Test.js`, `telemetryDiagnosticsBatch1Test.js`, `telemetryDiagnosticsBatch2Test.js`, `enduranceStrategySuiteDec25Test.js`, `stewardsWeatherInventoryAiTest.js` integrated into `npm test` (34 total automated suites).
+- **Engineering Manuals**: `docs/POWERTRAIN_CHASSIS_SAFETY_MANUAL.md` and `docs/ENDURANCE_RACE_STRATEGY_HANDBOOK.md`.
 
 ---
 
-## [3.13.0-zenith] - 2026-12-10
+## [3.14.0-vanguard] - 2026-12-11
 
-### 🛡️ Middleware, Auth & Rate-Limit Hardening
-- **Rate Limiter Resilience (`server/middleware/rateLimiter.js`)**, **Security Headers Hardening (`server/middleware/securityHeaders.js`)**, and **Auth Middleware Timing Safety (`server/middleware/auth.js`)**.
+### 🔒 Request Pipeline & Validator Hardening
+- **Request Logger Restoration (`server/middleware/requestLogger.js`)**, **Maintenance Bypass Guard (`server/middleware/maintenanceMode.js`)**, **Request ID Injection Filter (`server/middleware/requestId.js`)**, and **Input Validator Resilience (`server/utils/validators.js`)**.
