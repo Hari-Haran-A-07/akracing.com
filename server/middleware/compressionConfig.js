@@ -1,14 +1,14 @@
-﻿/**
+/**
  * Payload Compression & Gzip Configuration
  * Configures thresholds and filtering for high-volume API responses.
  */
 
 export const compressionFilter = (req, res) => {
-  if (req.headers['x-no-compression']) {
+  if (req?.headers?.['x-no-compression']) {
     return false;
   }
-  // Do not compress Server-Sent Events (SSE) live streams
-  if (res.getHeader('Content-Type') === 'text/event-stream') {
+  const contentType = typeof res?.getHeader === 'function' ? res.getHeader('Content-Type') : '';
+  if (typeof contentType === 'string' && contentType.toLowerCase().includes('text/event-stream')) {
     return false;
   }
   return true;
