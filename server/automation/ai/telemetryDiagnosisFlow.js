@@ -1,8 +1,8 @@
-﻿/**
+/**
  * Automated Vehicle Telemetry Anomaly Diagnosis Flow
  * Utilizes Vertex AI tabular anomaly detection heuristics to flag sub-surface mechanical degradation.
  */
-export const diagnoseTelemetryAnomaly = (telemetryFrame) => {
+export const diagnoseTelemetryAnomaly = (telemetryFrame = {}) => {
   const diagnostics = [];
   let severityScore = 0; // 0 (nominal) to 100 (critical)
 
@@ -24,6 +24,16 @@ export const diagnoseTelemetryAnomaly = (telemetryFrame) => {
     severityScore += 35;
   }
 
+  if (oilTemp > 130) {
+    diagnostics.push({
+      component: 'LUBRICATION_SYSTEM',
+      issue: 'Engine oil temperature exceeding synthetic film threshold (>130C)',
+      recommendation: 'Short-shift at 7800 RPM and open auxiliary oil cooler louvers.',
+      severity: 'CRITICAL'
+    });
+    severityScore += 35;
+  }
+
   if (boostPressure < 1.65 && rpm > 7000) {
     diagnostics.push({
       component: 'TURBO_CHARGER',
@@ -32,6 +42,16 @@ export const diagnoseTelemetryAnomaly = (telemetryFrame) => {
       severity: 'CRITICAL'
     });
     severityScore += 50;
+  }
+
+  if (downforceFrontKg < 210) {
+    diagnostics.push({
+      component: 'FRONT_AERODYNAMICS',
+      issue: 'Front axle downforce drop indicating splitter or dive-plane damage',
+      recommendation: 'Adjust brake bias rearward +1.5% and inspect front splitter at pit entry.',
+      severity: 'WARNING'
+    });
+    severityScore += 25;
   }
 
   return {
