@@ -3,13 +3,17 @@ import { initialData } from '../seed/seedData.js';
 // In-Memory dynamic dataset initialized with authentic AKR data
 class DataStore {
   constructor() {
+    this._seq = 0;
     this.driver = { ...initialData.driver };
     this.drivers = [...(initialData.drivers || [initialData.driver])];
     this.cars = [...initialData.cars];
     this.championships = [...initialData.championships];
     this.races = [...initialData.races];
     this.results = [...initialData.results];
-    this.telemetry = { ...initialData.telemetry };
+    this.telemetry = {
+      ...initialData.telemetry,
+      liveStatus: initialData.telemetry?.liveStatus ? { ...initialData.telemetry.liveStatus } : {},
+    };
     this.news = [...initialData.news];
     this.stories = [...initialData.stories];
     this.media = [...initialData.media];
@@ -66,8 +70,9 @@ class DataStore {
   }
 
   create(collection, data) {
+    this._seq += 1;
     const newItem = {
-      id: `${collection.slice(0, 4)}-${Date.now()}`,
+      id: `${collection.slice(0, 4)}-${Date.now()}-${this._seq}`,
       createdAt: new Date().toISOString(),
       ...data
     };
@@ -83,6 +88,10 @@ class DataStore {
       return this.driver;
     }
     if (collection === 'telemetry') {
+      if (id === 'liveStatus') {
+        this.telemetry.liveStatus = { ...(this.telemetry.liveStatus || {}), ...updates };
+        return this.telemetry.liveStatus;
+      }
       this.telemetry = { ...this.telemetry, ...updates };
       return this.telemetry;
     }
