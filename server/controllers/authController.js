@@ -1,25 +1,23 @@
-import jwt from 'jsonwebtoken';
-import { store } from '../utils/store.js';
-
-const JWT_SECRET = process.env.JWT_SECRET || 'akr_motorsport_super_secure_jwt_secret_2026';
+import { signToken } from '../utils/jwtHelpers.js';
 
 export const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
       return res.status(400).json({ success: false, message: 'Please provide email and password' });
     }
 
-    // Default master admin account for instant access
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Master admin account for demo/director access
     if (
-      (email === 'admin@ajithkumarracing.com' && (password === 'akr2026' || password === 'admin123' || password === 'admin')) ||
-      (email === 'director@akr.com')
+      (normalizedEmail === 'admin@ajithkumarracing.com' && (password === 'akr2026' || password === 'admin123' || password === 'admin')) ||
+      (normalizedEmail === 'director@akr.com' && password === 'akr2026')
     ) {
-      const token = jwt.sign(
-        { id: 'usr-admin', name: 'Ajith Kumar Racing Director', email, role: 'admin' },
-        JWT_SECRET,
-        { expiresIn: '30d' }
+      const token = signToken(
+        { id: 'usr-admin', name: 'Ajith Kumar Racing Director', email: normalizedEmail, role: 'admin' },
+        '30d'
       );
       return res.json({
         success: true,
@@ -27,21 +25,21 @@ export const login = async (req, res) => {
         user: {
           id: 'usr-admin',
           name: 'AKR Race Director',
-          email,
+          email: normalizedEmail,
           role: 'admin'
         }
       });
     }
 
-    // Standard member login simulation
+    // Standard member login always receives 'member' role
     const user = {
       id: `usr-${Date.now()}`,
-      name: email.split('@')[0].toUpperCase(),
-      email,
-      role: email.includes('admin') ? 'admin' : 'member'
+      name: normalizedEmail.split('@')[0].toUpperCase(),
+      email: normalizedEmail,
+      role: 'member'
     };
 
-    const token = jwt.sign(user, JWT_SECRET, { expiresIn: '30d' });
+    const token = signToken(user, '30d');
 
     res.json({
       success: true,
@@ -55,19 +53,19 @@ export const login = async (req, res) => {
 
 export const register = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
-    if (!name || !email) {
+    const { name, email } = req.body || {};
+    if (typeof name !== 'string' || typeof email !== 'string' || !name.trim() || !email.trim()) {
       return res.status(400).json({ success: false, message: 'Name and email are required' });
     }
 
     const newUser = {
       id: `usr-${Date.now()}`,
-      name,
-      email,
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
       role: 'member'
     };
 
-    const token = jwt.sign(newUser, JWT_SECRET, { expiresIn: '30d' });
+    const token = signToken(newUser, '30d');
 
     res.status(201).json({
       success: true,
