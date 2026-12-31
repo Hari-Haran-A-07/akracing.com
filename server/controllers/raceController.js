@@ -2,14 +2,20 @@ import { store } from '../utils/store.js';
 
 export const getRaces = async (req, res) => {
   try {
-    const { status, season, country } = req.query;
-    let races = store.get('races');
+    const { status, season, country } = req.query || {};
+    let races = store.get('races') || [];
 
     if (status) {
-      races = races.filter(r => r.status.toLowerCase() === status.toLowerCase());
+      const targetStatus = String(status).toLowerCase();
+      races = races.filter((r) => String(r.status || '').toLowerCase() === targetStatus);
+    }
+    if (season) {
+      const targetSeason = String(season).toLowerCase();
+      races = races.filter((r) => String(r.season || r.date || '').toLowerCase().includes(targetSeason));
     }
     if (country) {
-      races = races.filter(r => r.country.toLowerCase().includes(country.toLowerCase()));
+      const targetCountry = String(country).toLowerCase();
+      races = races.filter((r) => String(r.country || '').toLowerCase().includes(targetCountry));
     }
 
     res.json({ success: true, count: races.length, data: races });
@@ -32,7 +38,7 @@ export const getRaceById = async (req, res) => {
 
 export const createRace = async (req, res) => {
   try {
-    const newRace = store.create('races', req.body);
+    const newRace = store.create('races', req.body || {});
     res.status(201).json({ success: true, data: newRace });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -41,7 +47,7 @@ export const createRace = async (req, res) => {
 
 export const updateRace = async (req, res) => {
   try {
-    const updated = store.update('races', req.params.id, req.body);
+    const updated = store.update('races', req.params.id, req.body || {});
     if (!updated) {
       return res.status(404).json({ success: false, message: 'Race not found' });
     }
@@ -63,10 +69,9 @@ export const deleteRace = async (req, res) => {
   }
 };
 
-// Race Results
 export const getResults = async (req, res) => {
   try {
-    const results = store.get('results');
+    const results = store.get('results') || [];
     res.json({ success: true, count: results.length, data: results });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -75,7 +80,7 @@ export const getResults = async (req, res) => {
 
 export const createResult = async (req, res) => {
   try {
-    const newResult = store.create('results', req.body);
+    const newResult = store.create('results', req.body || {});
     res.status(201).json({ success: true, data: newResult });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -84,7 +89,7 @@ export const createResult = async (req, res) => {
 
 export const updateResult = async (req, res) => {
   try {
-    const updated = store.update('results', req.params.id, req.body);
+    const updated = store.update('results', req.params.id, req.body || {});
     if (!updated) {
       return res.status(404).json({ success: false, message: 'Result not found' });
     }
