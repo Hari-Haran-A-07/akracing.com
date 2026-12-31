@@ -1,8 +1,8 @@
-﻿/**
+/**
  * AKR CFD Aerodynamics Solver Bridge (akr-cfd-aerodynamics connector)
  * Dispatches aerodynamic grid simulations to Python/Wasm solver.
  */
-import apiClient from './apiClient';
+import apiClient from './apiClient.js';
 
 export const cfdEngineBridge = {
   runAirflowSimulation: async ({ airspeedKmh, wingAngleDeg, rakeAngleDeg }) => {
@@ -16,7 +16,7 @@ export const cfdEngineBridge = {
   },
 
   getPressureDistribution: async (carPart = 'rear-wing') => {
-    return apiClient.get(/cfd/pressure?part=\);
+    return apiClient.get(`/cfd/pressure?part=${encodeURIComponent(carPart)}`);
   },
 };
 
