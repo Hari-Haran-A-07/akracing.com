@@ -1,4 +1,4 @@
-﻿/**
+/**
  * AKR Telemetry Engine Bridge (akr-telemetry-engine connector)
  * Connects directly to high-performance Rust WebSocket telemetry stream.
  */
@@ -8,9 +8,12 @@ class TelemetryEngineBridge {
     this.ws = null;
     this.listeners = new Set();
     this.connected = false;
+    this.shouldReconnect = false;
+    this.reconnectTimer = null;
   }
 
   connect() {
+    this.shouldReconnect = true;
     try {
       this.ws = new WebSocket(this.endpoint);
       this.ws.onopen = () => {
@@ -18,14 +21,21 @@ class TelemetryEngineBridge {
         console.log('[TelemetryBridge] Connected to akr-telemetry-engine');
       };
       this.ws.onmessage = (event) => {
-        const frame = JSON.parse(event.data);
-        this.listeners.forEach((listener) => listener(frame));
+        try {
+          const frame = JSON.parse(event.data);
+          this.listeners.forEach((listener) => listener(frame));
+        } catch {
+          // Ignore malformed telemetry packets
+        }
       };
       this.ws.onclose = () => {
         this.connected = false;
-        setTimeout(() => this.connect(), 3000);
+        if (this.shouldReconnect) {
+          this.reconnectTimer = setTimeout(() => this.connect(), 3000);
+          if (this.reconnectTimer.unref) this.reconnectTimer.unref();
+        }
       };
-    } catch (e) {
+    } catch {
       this.connected = false;
     }
   }
@@ -36,7 +46,16 @@ class TelemetryEngineBridge {
   }
 
   disconnect() {
-    if (this.ws) this.ws.close();
+    this.shouldReconnect = false;
+    this.connected = false;
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    if (this.ws) {
+      this.ws.close();
+      this.ws = null;
+    }
   }
 }
 
