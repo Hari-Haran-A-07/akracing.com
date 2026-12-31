@@ -1,4 +1,4 @@
-﻿name: AKR Multi-Repository Matrix CI
+name: AKR Multi-Repository Matrix CI
 
 on:
   push:
@@ -33,3 +33,14 @@ jobs:
           "
       - name: Execute Core Verification Tests
         run: node server/tests/ecosystemTest.js
+
+  full-telemetry-suite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run 46 Automated Test Suites
+        run: npm test
