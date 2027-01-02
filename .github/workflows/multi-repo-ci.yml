@@ -42,5 +42,5 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Run 46 Automated Test Suites
+      - name: Run 51 Automated Test Suites
         run: npm test
