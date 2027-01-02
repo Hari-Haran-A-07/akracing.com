@@ -1,12 +1,14 @@
 import { store } from '../utils/store.js';
+import { slugify } from '../utils/slug.js';
 
 export const getStories = async (req, res) => {
   try {
-    const { section } = req.query;
-    let stories = store.get('stories');
+    const { section } = req.query || {};
+    let stories = store.get('stories') || [];
 
     if (section && section !== 'ALL') {
-      stories = stories.filter(s => s.section.toLowerCase() === section.toLowerCase());
+      const target = String(section).toLowerCase();
+      stories = stories.filter((s) => String(s?.section || '').toLowerCase() === target);
     }
 
     res.json({ success: true, count: stories.length, data: stories });
@@ -17,7 +19,7 @@ export const getStories = async (req, res) => {
 
 export const getStoryBySlug = async (req, res) => {
   try {
-    const story = store.findById('stories', req.params.slug);
+    const story = store.findById('stories', req.params?.slug);
     if (!story) {
       return res.status(404).json({ success: false, message: 'Story not found' });
     }
@@ -29,8 +31,15 @@ export const getStoryBySlug = async (req, res) => {
 
 export const createStory = async (req, res) => {
   try {
-    const slug = req.body.slug || req.body.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    const newStory = store.create('stories', { ...req.body, slug });
+    const body = req.body && typeof req.body === 'object' ? req.body : null;
+    if (!body || (typeof body.title !== 'string' && typeof body.slug !== 'string')) {
+      return res.status(400).json({ success: false, message: 'Story title or slug is required' });
+    }
+    const slug = slugify(body.slug || body.title);
+    if (!slug) {
+      return res.status(400).json({ success: false, message: 'Story must produce a valid slug' });
+    }
+    const newStory = store.create('stories', { ...body, slug });
     res.status(201).json({ success: true, data: newStory });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -39,7 +48,10 @@ export const createStory = async (req, res) => {
 
 export const updateStory = async (req, res) => {
   try {
-    const updated = store.update('stories', req.params.id, req.body);
+    if (!req.body || typeof req.body !== 'object' || Object.keys(req.body).length === 0) {
+      return res.status(400).json({ success: false, message: 'Update payload is required' });
+    }
+    const updated = store.update('stories', req.params?.id, req.body);
     if (!updated) {
       return res.status(404).json({ success: false, message: 'Story not found' });
     }
@@ -51,7 +63,7 @@ export const updateStory = async (req, res) => {
 
 export const deleteStory = async (req, res) => {
   try {
-    const deleted = store.delete('stories', req.params.id);
+    const deleted = store.delete('stories', req.params?.id);
     if (!deleted) {
       return res.status(404).json({ success: false, message: 'Story not found' });
     }
