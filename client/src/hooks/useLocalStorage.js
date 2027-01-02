@@ -1,7 +1,10 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+
+const canUseLocalStorage = () =>
+  typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
 
 /**
- * Custom hook for persisting state in localStorage.
+ * Custom hook for persisting state in localStorage with SSR safety.
  * Automatically serializes/deserializes JSON values.
  *
  * @param {string} key - The localStorage key
@@ -10,9 +13,10 @@
  */
 const useLocalStorage = (key, initialValue) => {
   const [storedValue, setStoredValue] = useState(() => {
+    if (!canUseLocalStorage() || !key) return initialValue;
     try {
       const item = window.localStorage.getItem(key);
-      return item ? JSON.parse(item) : initialValue;
+      return item !== null ? JSON.parse(item) : initialValue;
     } catch (error) {
       console.warn('[AKR] Error reading localStorage key:', key, error);
       return initialValue;
@@ -20,6 +24,7 @@ const useLocalStorage = (key, initialValue) => {
   });
 
   useEffect(() => {
+    if (!canUseLocalStorage() || !key) return;
     try {
       window.localStorage.setItem(key, JSON.stringify(storedValue));
     } catch (error) {
