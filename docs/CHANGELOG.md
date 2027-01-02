@@ -1,4 +1,21 @@
-# 📜 Changelog - Ajith Kumar Racing Ecosystem
+# Changelog - Ajith Kumar Racing Ecosystem
+
+## [4.1.0-apex] - 2027-01-02
+
+### Client Services, Hooks & Controller Hardening
+- **Client Auth & SSR Resilience**: Fixed `setAuthToken` calling `localStorage.getItem`, removed hardcoded admin headers in `client/src/services/api.js`, guarded `colorUtils.js`, and added SSR/invalid-date protection to `useLocalStorage.js` and `useCountdown.js`.
+- **Controller Validation & Math Guards**: Hardened `newsController.js`, `storyController.js`, `mediaController.js`, `teamController.js`, `newsletterController.js`, `contactController.js`, `driverController.js`, `ecosystemController.js`, and `server/utils/mathHelpers.js`.
+
+### 16 New Telemetry, Strategy, Stewards, Weather, Inventory & AI Modules
+- **Telemetry**: `wastegateBoostCreepMonitor.js`, `oilScavengeAerationMonitor.js`, `brakeKnockBackSensor.js`, `injectorDeadtimeDriftMonitor.js`, and `pitSpeedLimiterRippleMonitor.js`.
+- **Strategy**: `jokerLapMergeCalculator.js`, `safetyCarWaveAroundMarginCalc.js`, `fuelDensityTempCompensator.js`, `enduranceBrakeFadeReservePlanner.js`, and `sprintQualiOutlapSpacePlanner.js`.
+- **Stewards, Weather, Inventory & AI**: `virtualSafetyCarDeltaAuditor.js`, `tireAllocationBarcodeAuditor.js`, `trackSurfaceOilingGripEstimator.js`, `fireBottlePressureTempAuditor.js`, `harnessWebbingExpiryAuditor.js`, and `overtakeOpportunityConfidenceScorer.js`.
+
+### Verification, CI & Docs
+- **51 Automated Test Suites**: Added 5 strict `node:assert/strict` suites (`clientServicesAndHooksTest.js`, `controllersHardening2027Test.js`, `telemetryNew2027BatchTest.js`, `strategyNew2027BatchTest.js`, `stewardsWeatherInventoryAi2027Test.js`).
+- **Docs & CI**: Added `CLIENT_CONTROLLERS_HARDENING_2027.md`, `POWERTRAIN_STRATEGY_PLAYBOOK_2027.md`, and updated `.github/workflows/multi-repo-ci.yml`.
+
+---
 
 ## [4.0.0-millennium] - 2026-12-31
 
