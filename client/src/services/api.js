@@ -1,332 +1,256 @@
 const API_BASE = '/api';
 
-export const getAuthToken = () => localStorage.getItem('akr_auth_token');
-export const setAuthToken = (token) => localStorage.getItem('akr_auth_token', token);
+const hasStorage = () => typeof localStorage !== 'undefined';
 
-const headers = (isMultipart = false) => {
-  const token = localStorage.getItem('akr_auth_token');
+export const getAuthToken = () => {
+  if (!hasStorage()) return null;
+  try {
+    return localStorage.getItem('akr_auth_token');
+  } catch {
+    return null;
+  }
+};
+
+export const setAuthToken = (token) => {
+  if (!hasStorage()) return;
+  try {
+    if (!token) {
+      localStorage.removeItem('akr_auth_token');
+      return;
+    }
+    localStorage.setItem('akr_auth_token', String(token));
+  } catch {
+    // Ignore storage quota/privacy mode failures
+  }
+};
+
+export const clearAuthToken = () => setAuthToken(null);
+
+export const buildHeaders = (isMultipart = false, extra = {}) => {
   const h = {};
   if (!isMultipart) {
     h['Content-Type'] = 'application/json';
   }
+  const token = getAuthToken();
   if (token) {
-    h['Authorization'] = `Bearer ${token}`;
+    h.Authorization = `Bearer ${token}`;
   }
-  h['x-admin-key'] = 'akr-admin-2026'; // fallback convenience
-  return h;
+  if (hasStorage()) {
+    try {
+      const adminKey = localStorage.getItem('akr_admin_key');
+      if (adminKey) h['x-admin-key'] = adminKey;
+    } catch {
+      // Ignore storage read errors
+    }
+  }
+  return { ...h, ...(extra && typeof extra === 'object' ? extra : {}) };
+};
+
+export const parseJsonResponse = async (res) => {
+  if (!res) throw new Error('No HTTP response received');
+  if (res.status === 204) return { success: true, data: null };
+  const text = await res.text();
+  let payload = null;
+  if (text) {
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      throw new Error(`Invalid JSON response (${res.status})`);
+    }
+  }
+  if (!res.ok) {
+    const err = new Error(payload?.message || `HTTP ${res.status}`);
+    err.status = res.status;
+    err.payload = payload;
+    throw err;
+  }
+  return payload ?? { success: true };
+};
+
+const requestJson = async (path, options = {}) => {
+  const res = await fetch(`${API_BASE}${path}`, options);
+  return parseJsonResponse(res);
 };
 
 export const api = {
   // Driver
-  getDriver: async () => {
-    const res = await fetch(`${API_BASE}/driver`);
-    return res.json();
-  },
-  getDrivers: async () => {
-    const res = await fetch(`${API_BASE}/driver/all`);
-    return res.json();
-  },
-  getDriverById: async (id) => {
-    const res = await fetch(`${API_BASE}/driver/${id}`);
-    return res.json();
-  },
-  updateDriver: async (data) => {
-    const res = await fetch(`${API_BASE}/driver`, {
-      method: 'PUT',
-      headers: headers(),
-      body: JSON.stringify(data)
-    });
-    return res.json();
-  },
+  getDriver: () => requestJson('/driver'),
+  getDrivers: () => requestJson('/driver/all'),
+  getDriverById: (id) => requestJson(`/driver/${encodeURIComponent(id)}`),
+  updateDriver: (data) => requestJson('/driver', {
+    method: 'PUT',
+    headers: buildHeaders(),
+    body: JSON.stringify(data),
+  }),
 
   // Cars
-  getCars: async () => {
-    const res = await fetch(`${API_BASE}/cars`);
-    return res.json();
-  },
-  getCarById: async (id) => {
-    const res = await fetch(`${API_BASE}/cars/${id}`);
-    return res.json();
-  },
-  createCar: async (data) => {
-    const res = await fetch(`${API_BASE}/cars`, {
-      method: 'POST',
-      headers: headers(),
-      body: JSON.stringify(data)
-    });
-    return res.json();
-  },
-  updateCar: async (id, data) => {
-    const res = await fetch(`${API_BASE}/cars/${id}`, {
-      method: 'PUT',
-      headers: headers(),
-      body: JSON.stringify(data)
-    });
-    return res.json();
-  },
-  deleteCar: async (id) => {
-    const res = await fetch(`${API_BASE}/cars/${id}`, {
-      method: 'DELETE',
-      headers: headers()
-    });
-    return res.json();
-  },
+  getCars: () => requestJson('/cars'),
+  getCarById: (id) => requestJson(`/cars/${encodeURIComponent(id)}`),
+  createCar: (data) => requestJson('/cars', {
+    method: 'POST',
+    headers: buildHeaders(),
+    body: JSON.stringify(data),
+  }),
+  updateCar: (id, data) => requestJson(`/cars/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: buildHeaders(),
+    body: JSON.stringify(data),
+  }),
+  deleteCar: (id) => requestJson(`/cars/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: buildHeaders(),
+  }),
 
   // Championships
-  getChampionships: async () => {
-    const res = await fetch(`${API_BASE}/championships`);
-    return res.json();
-  },
-  createChampionship: async (data) => {
-    const res = await fetch(`${API_BASE}/championships`, {
-      method: 'POST',
-      headers: headers(),
-      body: JSON.stringify(data)
-    });
-    return res.json();
-  },
+  getChampionships: () => requestJson('/championships'),
+  createChampionship: (data) => requestJson('/championships', {
+    method: 'POST',
+    headers: buildHeaders(),
+    body: JSON.stringify(data),
+  }),
 
   // Races & Results
-  getRaces: async (params = {}) => {
+  getRaces: (params = {}) => {
     const q = new URLSearchParams(params).toString();
-    const res = await fetch(`${API_BASE}/races?${q}`);
-    return res.json();
+    return requestJson(q ? `/races?${q}` : '/races');
   },
-  getResults: async () => {
-    const res = await fetch(`${API_BASE}/races/results`);
-    return res.json();
-  },
-  createRace: async (data) => {
-    const res = await fetch(`${API_BASE}/races`, {
-      method: 'POST',
-      headers: headers(),
-      body: JSON.stringify(data)
-    });
-    return res.json();
-  },
-  createResult: async (data) => {
-    const res = await fetch(`${API_BASE}/races/results`, {
-      method: 'POST',
-      headers: headers(),
-      body: JSON.stringify(data)
-    });
-    return res.json();
-  },
+  getResults: () => requestJson('/races/results'),
+  createRace: (data) => requestJson('/races', {
+    method: 'POST',
+    headers: buildHeaders(),
+    body: JSON.stringify(data),
+  }),
+  createResult: (data) => requestJson('/races/results', {
+    method: 'POST',
+    headers: buildHeaders(),
+    body: JSON.stringify(data),
+  }),
 
   // Telemetry
-  getLiveTelemetry: async () => {
-    const res = await fetch(`${API_BASE}/telemetry/live`);
-    return res.json();
-  },
+  getLiveTelemetry: () => requestJson('/telemetry/live'),
 
   // News
-  getNews: async (params = {}) => {
+  getNews: (params = {}) => {
     const q = new URLSearchParams(params).toString();
-    const res = await fetch(`${API_BASE}/news?${q}`);
-    return res.json();
+    return requestJson(q ? `/news?${q}` : '/news');
   },
-  getNewsBySlug: async (slug) => {
-    const res = await fetch(`${API_BASE}/news/${slug}`);
-    return res.json();
-  },
-  createNews: async (data) => {
-    const res = await fetch(`${API_BASE}/news`, {
-      method: 'POST',
-      headers: headers(),
-      body: JSON.stringify(data)
-    });
-    return res.json();
-  },
-  deleteNews: async (id) => {
-    const res = await fetch(`${API_BASE}/news/${id}`, {
-      method: 'DELETE',
-      headers: headers()
-    });
-    return res.json();
-  },
+  getNewsBySlug: (slug) => requestJson(`/news/${encodeURIComponent(slug)}`),
+  createNews: (data) => requestJson('/news', {
+    method: 'POST',
+    headers: buildHeaders(),
+    body: JSON.stringify(data),
+  }),
+  deleteNews: (id) => requestJson(`/news/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: buildHeaders(),
+  }),
 
   // Stories
-  getStories: async (params = {}) => {
+  getStories: (params = {}) => {
     const q = new URLSearchParams(params).toString();
-    const res = await fetch(`${API_BASE}/stories?${q}`);
-    return res.json();
+    return requestJson(q ? `/stories?${q}` : '/stories');
   },
-  getStoryBySlug: async (slug) => {
-    const res = await fetch(`${API_BASE}/stories/${slug}`);
-    return res.json();
-  },
+  getStoryBySlug: (slug) => requestJson(`/stories/${encodeURIComponent(slug)}`),
 
   // Media
-  getMedia: async (params = {}) => {
+  getMedia: (params = {}) => {
     const q = new URLSearchParams(params).toString();
-    const res = await fetch(`${API_BASE}/media?${q}`);
-    return res.json();
+    return requestJson(q ? `/media?${q}` : '/media');
   },
-  createMedia: async (data) => {
-    const res = await fetch(`${API_BASE}/media`, {
-      method: 'POST',
-      headers: headers(),
-      body: JSON.stringify(data)
-    });
-    return res.json();
-  },
-  deleteMedia: async (id) => {
-    const res = await fetch(`${API_BASE}/media/${id}`, {
-      method: 'DELETE',
-      headers: headers()
-    });
-    return res.json();
-  },
+  createMedia: (data) => requestJson('/media', {
+    method: 'POST',
+    headers: buildHeaders(),
+    body: JSON.stringify(data),
+  }),
+  deleteMedia: (id) => requestJson(`/media/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: buildHeaders(),
+  }),
 
   // Team
-  getTeam: async (params = {}) => {
+  getTeam: (params = {}) => {
     const q = new URLSearchParams(params).toString();
-    const res = await fetch(`${API_BASE}/team?${q}`);
-    return res.json();
+    return requestJson(q ? `/team?${q}` : '/team');
   },
-  createTeamMember: async (data) => {
-    const res = await fetch(`${API_BASE}/team`, {
-      method: 'POST',
-      headers: headers(),
-      body: JSON.stringify(data)
-    });
-    return res.json();
-  },
-  deleteTeamMember: async (id) => {
-    const res = await fetch(`${API_BASE}/team/${id}`, {
-      method: 'DELETE',
-      headers: headers()
-    });
-    return res.json();
-  },
+  createTeamMember: (data) => requestJson('/team', {
+    method: 'POST',
+    headers: buildHeaders(),
+    body: JSON.stringify(data),
+  }),
+  deleteTeamMember: (id) => requestJson(`/team/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: buildHeaders(),
+  }),
 
-  // Partners
-  getPartners: async () => {
-    const res = await fetch(`${API_BASE}/partners`);
-    return res.json();
-  },
-
-  // Experiences
-  getExperiences: async () => {
-    const res = await fetch(`${API_BASE}/experiences`);
-    return res.json();
-  },
+  // Partners & Experiences
+  getPartners: () => requestJson('/partners'),
+  getExperiences: () => requestJson('/experiences'),
 
   // Shop
-  getProducts: async (params = {}) => {
+  getProducts: (params = {}) => {
     const q = new URLSearchParams(params).toString();
-    const res = await fetch(`${API_BASE}/shop/products?${q}`);
-    return res.json();
+    return requestJson(q ? `/shop/products?${q}` : '/shop/products');
   },
-  getProductBySlug: async (slug) => {
-    const res = await fetch(`${API_BASE}/shop/products/${slug}`);
-    return res.json();
-  },
-  createProduct: async (data) => {
-    const res = await fetch(`${API_BASE}/shop/products`, {
-      method: 'POST',
-      headers: headers(),
-      body: JSON.stringify(data)
-    });
-    return res.json();
-  },
-  createOrder: async (data) => {
-    const res = await fetch(`${API_BASE}/shop/orders`, {
-      method: 'POST',
-      headers: headers(),
-      body: JSON.stringify(data)
-    });
-    return res.json();
-  },
-  getOrders: async () => {
-    const res = await fetch(`${API_BASE}/shop/orders`, {
-      headers: headers()
-    });
-    return res.json();
-  },
+  getProductBySlug: (slug) => requestJson(`/shop/products/${encodeURIComponent(slug)}`),
+  createProduct: (data) => requestJson('/shop/products', {
+    method: 'POST',
+    headers: buildHeaders(),
+    body: JSON.stringify(data),
+  }),
+  createOrder: (data) => requestJson('/shop/orders', {
+    method: 'POST',
+    headers: buildHeaders(),
+    body: JSON.stringify(data),
+  }),
+  getOrders: () => requestJson('/shop/orders', {
+    headers: buildHeaders(),
+  }),
 
-  // Contact
-  sendMessage: async (data) => {
-    const res = await fetch(`${API_BASE}/contact`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    });
-    return res.json();
-  },
-  getMessages: async () => {
-    const res = await fetch(`${API_BASE}/contact`, {
-      headers: headers()
-    });
-    return res.json();
-  },
+  // Contact & Newsletter
+  sendMessage: (data) => requestJson('/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  }),
+  getMessages: () => requestJson('/contact', {
+    headers: buildHeaders(),
+  }),
+  subscribeNewsletter: (email) => requestJson('/newsletter/subscribe', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  }),
 
-  // Newsletter
-  subscribeNewsletter: async (email) => {
-    const res = await fetch(`${API_BASE}/newsletter/subscribe`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email })
-    });
-    return res.json();
-  },
+  // Auth & Admin
+  login: (credentials) => requestJson('/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(credentials),
+  }),
+  getAdminMetrics: () => requestJson('/admin/metrics', {
+    headers: buildHeaders(),
+  }),
 
-  // Auth
-  login: async (credentials) => {
-    const res = await fetch(`${API_BASE}/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(credentials)
-    });
-    return res.json();
-  },
-
-  // Admin metrics
-  getAdminMetrics: async () => {
-    const res = await fetch(`${API_BASE}/admin/metrics`, {
-      headers: headers()
-    });
-    return res.json();
-  },
-
-  // Polyglot Microservices & Massive Automation Pipeline
-  getPolyglotStatus: async () => {
-    const res = await fetch(`${API_BASE}/polyglot/status`);
-    return res.json();
-  },
-  runPolyglotCode: async (language, code = null, params = {}) => {
-    const res = await fetch(`${API_BASE}/polyglot/run`, {
-      method: 'POST',
-      headers: headers(),
-      body: JSON.stringify({ language, code, params })
-    });
-    return res.json();
-  },
-  executeSqlQuery: async (query) => {
-    const res = await fetch(`${API_BASE}/polyglot/sql/query`, {
-      method: 'POST',
-      headers: headers(),
-      body: JSON.stringify({ query })
-    });
-    return res.json();
-  },
-  getSqlSchema: async () => {
-    const res = await fetch(`${API_BASE}/polyglot/sql/schema`);
-    return res.json();
-  },
-  predictAiTelemetry: async (mode = 'all') => {
-    const res = await fetch(`${API_BASE}/polyglot/ai/predict`, {
-      method: 'POST',
-      headers: headers(),
-      body: JSON.stringify({ mode })
-    });
-    return res.json();
-  },
-  runMassiveAutomationPipeline: async () => {
-    const res = await fetch(`${API_BASE}/polyglot/automation/pipeline`, {
-      method: 'POST',
-      headers: headers()
-    });
-    return res.json();
-  }
+  // Polyglot Microservices
+  getPolyglotStatus: () => requestJson('/polyglot/status'),
+  runPolyglotCode: (language, code = null, params = {}) => requestJson('/polyglot/run', {
+    method: 'POST',
+    headers: buildHeaders(),
+    body: JSON.stringify({ language, code, params }),
+  }),
+  executeSqlQuery: (query) => requestJson('/polyglot/sql/query', {
+    method: 'POST',
+    headers: buildHeaders(),
+    body: JSON.stringify({ query }),
+  }),
+  getSqlSchema: () => requestJson('/polyglot/sql/schema'),
+  predictAiTelemetry: (mode = 'all') => requestJson('/polyglot/ai/predict', {
+    method: 'POST',
+    headers: buildHeaders(),
+    body: JSON.stringify({ mode }),
+  }),
+  runMassiveAutomationPipeline: () => requestJson('/polyglot/automation/pipeline', {
+    method: 'POST',
+    headers: buildHeaders(),
+  }),
 };
