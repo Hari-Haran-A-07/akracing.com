@@ -1,4 +1,4 @@
-﻿import fs from 'fs';
+import fs from 'fs';
 import path from 'path';
 
 export const getEcosystemHealth = (req, res) => {
@@ -8,10 +8,12 @@ export const getEcosystemHealth = (req, res) => {
   try {
     if (fs.existsSync(ecosystemConfigPath)) {
       const parsed = JSON.parse(fs.readFileSync(ecosystemConfigPath, 'utf8'));
-      repos = parsed.connectedRepositories;
+      if (Array.isArray(parsed?.connectedRepositories)) {
+        repos = parsed.connectedRepositories;
+      }
     }
-  } catch (e) {
-    // Fallback if not readable
+  } catch {
+    // Fallback cleanly if config cannot be read or parsed
   }
 
   const liveStatuses = repos.map((repo) => ({
@@ -24,8 +26,8 @@ export const getEcosystemHealth = (req, res) => {
 
   res.json({
     success: true,
-    totalRepositories: repos.length,
-    meshStatus: 'HEALTHY',
+    totalRepositories: liveStatuses.length,
+    meshStatus: liveStatuses.length > 0 ? 'HEALTHY' : 'DEGRADED',
     repositories: liveStatuses,
     timestamp: new Date().toISOString(),
   });
